@@ -28,5 +28,16 @@ export const ALL_PRODUCTS_QUERY = `*[_type == "product"] | order(_createdAt desc
 
 export async function getAllProducts(): Promise<SanityProduct[]> {
   "use cache";
-  return client.fetch(ALL_PRODUCTS_QUERY);
+
+  try {
+    const data = await client.fetch<SanityProduct[]>(ALL_PRODUCTS_QUERY);
+    return data ?? [];
+  } catch (error) {
+    const err = error as Error & { cause?: unknown };
+    console.error("Failed to fetch products from Sanity:", {
+      message: err?.message,
+      cause: err?.cause,
+    });
+    return [];
+  }
 }

@@ -106,7 +106,7 @@ export default function FeaturedProducts({ products }: FeaturedProductsProps) {
           </div>
 
           <Link
-            href="/shop"
+            href="/pages/shop"
             className="px-4 py-1.5 rounded-full text-sm font-medium border border-gray-300 text-gray-800 hover:bg-gray-50 transition"
           >
             See all

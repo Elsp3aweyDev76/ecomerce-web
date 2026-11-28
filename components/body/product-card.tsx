@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Flame, Heart, ShoppingBag, Star } from "lucide-react";
+import { CheckCircle2, Flame, Heart, ShoppingBag, Star } from "lucide-react";
 import { SanityProduct } from "@/sanity/lib/queries";
+import { addProductToCheckoutList } from "@/components/checkout/product-pay-button";
 
 interface ProductCardProps {
   product: SanityProduct;
@@ -16,21 +17,39 @@ export default function ProductCard({
   viewMode = "grid",
 }: ProductCardProps) {
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [addedToCheckout, setAddedToCheckout] = useState(false);
 
-  const stockCount = product.stock ?? 0;
-  const isOutOfStock = stockCount <= 0;
+  const hasExplicitStock = typeof product.stock === "number";
+  const stockCount = hasExplicitStock ? (product.stock ?? 0) : null;
+  const isOutOfStock =
+    hasExplicitStock && stockCount !== null && stockCount <= 0;
   const discount = product.discount ?? 0;
 
-  // حساب السعر الأصلي قبل الخصم للعرض المشطوب
   const originalPrice =
     discount > 0 ? product.price / (1 - discount / 100) : null;
 
   const formatPrice = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
+    new Intl.NumberFormat("en-EG", {
       style: "currency",
-      currency: "USD",
+      currency: "EGP",
       minimumFractionDigits: 2,
     }).format(amount);
+
+  const handleAddToCheckout = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (isOutOfStock) return;
+
+    addProductToCheckoutList({
+      id: String(product._id || product.slug || product.name),
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1,
+    });
+
+    setAddedToCheckout(true);
+  };
 
   return (
     <div
@@ -40,13 +59,11 @@ export default function ProductCard({
           : "flex flex-col"
       }`}
     >
-      {/* Image Container */}
       <div
         className={`relative bg-shop_light_bg overflow-hidden flex items-center justify-center ${
           viewMode === "list" ? "w-full sm:w-60 h-60 shrink-0" : "w-full h-64"
         }`}
       >
-        {/* Status Badge (Top Left) */}
         {product.status === "hot" && (
           <span
             title="Hot Deal"
@@ -66,7 +83,6 @@ export default function ProductCard({
           </span>
         )}
 
-        {/* Wishlist Button (Top Right) */}
         <button
           type="button"
           onClick={() => setIsWishlisted((prev) => !prev)}
@@ -80,7 +96,6 @@ export default function ProductCard({
           />
         </button>
 
-        {/* Product Image */}
         <Link
           href={`/product/${product.slug}`}
           className="relative w-full h-full flex items-center justify-center p-5"
@@ -99,24 +114,20 @@ export default function ProductCard({
         </Link>
       </div>
 
-      {/* Content Container */}
       <div className="p-4 flex flex-col justify-between flex-1 space-y-2.5">
         <div className="space-y-1.5">
-          {/* Categories Subtitle */}
           <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400 line-clamp-1">
             {product.categories?.length
               ? product.categories.join(", ")
               : "GADGET ACCESSORIES, ELECTRONICS"}
           </p>
 
-          {/* Product Title */}
           <Link href={`/product/${product.slug}`}>
             <h3 className="text-[15px] font-bold text-gray-900 line-clamp-1 hover:text-emerald-800 transition">
               {product.name}
             </h3>
           </Link>
 
-          {/* Rating Stars */}
           <div className="flex items-center gap-1.5 pt-0.5">
             <div className="flex items-center gap-0.5">
               {[...Array(5)].map((_, idx) => (
@@ -129,17 +140,15 @@ export default function ProductCard({
             <span className="text-xs text-gray-400 font-medium">1 Review</span>
           </div>
 
-          {/* Stock Indicator */}
           <div className="flex items-center gap-2 text-xs pt-0.5">
             <span className="text-gray-700 font-medium">
               {isOutOfStock ? "Out of Stock" : "In Stock"}
             </span>
-            {!isOutOfStock && (
+            {!isOutOfStock && stockCount !== null && (
               <span className="font-bold text-emerald-800">{stockCount}</span>
             )}
           </div>
 
-          {/* Price & Discount Badge */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="text-base font-extrabold text-emerald-900">
               {formatPrice(product.price)}
@@ -159,15 +168,33 @@ export default function ProductCard({
           </div>
         </div>
 
-        {/* Add to Cart Pill Button */}
         <div className="pt-1">
           <button
             type="button"
             disabled={isOutOfStock}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#385a4c] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#2b463b] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            onClick={handleAddToCheckout}
+            className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+              addedToCheckout
+                ? "bg-emerald-800 hover:bg-emerald-900"
+                : "bg-[#385a4c] hover:bg-[#2b463b]"
+            }`}
           >
-            <ShoppingBag className="h-4 w-4" />
-            <span>{isOutOfStock ? "Out of Stock" : "Add to Cart"}</span>
+            {isOutOfStock ? (
+              <>
+                <ShoppingBag className="h-4 w-4" />
+                <span>Out of Stock</span>
+              </>
+            ) : addedToCheckout ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
+                <span>تمت إضافته إلى المدفوعات</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="h-4 w-4 shrink-0" />
+                <span>Add to Cart</span>
+              </>
+            )}
           </button>
         </div>
       </div>

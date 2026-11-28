@@ -27,7 +27,7 @@ const SLIDES: SlideItem[] = [
     title: "Grab Up To 50% off on Selected headphones",
     subtitle: "Free shipping on orders over $50",
     badge: "Limited Offer",
-    href: "/shop?category=headphones",
+    href: "/pages/shop?category=headphones",
   },
   {
     id: 2,
@@ -36,7 +36,7 @@ const SLIDES: SlideItem[] = [
     title: "New Arrivals & Best Deals on Top Products",
     subtitle: "Fresh drops every week",
     badge: "New Arrivals",
-    href: "/shop",
+    href: "/pages/shop",
   },
   {
     id: 3,
@@ -45,7 +45,7 @@ const SLIDES: SlideItem[] = [
     title: "Exclusive Online Discounts Up To 30% Off",
     subtitle: "Use code SAVE30 at checkout",
     badge: "Exclusive",
-    href: "/shop?sort=featured",
+    href: "/pages/shop?sort=featured",
   },
 ];
 
@@ -62,18 +62,33 @@ function HomeBanner() {
   const touchDeltaX = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const goTo = useCallback((index: number, dir?: 1 | -1) => {
-    setDirection(dir ?? (index > currentIndex ? 1 : -1));
-    setCurrentIndex(((index % SLIDES.length) + SLIDES.length) % SLIDES.length);
-    setProgressKey((k) => k + 1);
-  }, [currentIndex]);
+  const goTo = useCallback(
+    (index: number, dir?: 1 | -1) => {
+      setDirection(dir ?? (index > currentIndex ? 1 : -1));
+      setCurrentIndex(
+        ((index % SLIDES.length) + SLIDES.length) % SLIDES.length,
+      );
+      setProgressKey((k) => k + 1);
+    },
+    [currentIndex],
+  );
 
-  const handlePrev = useCallback(() => goTo(currentIndex - 1, -1), [goTo, currentIndex]);
-  const handleNext = useCallback(() => goTo(currentIndex + 1, 1), [goTo, currentIndex]);
+  const handlePrev = useCallback(
+    () => goTo(currentIndex - 1, -1),
+    [goTo, currentIndex],
+  );
+  const handleNext = useCallback(
+    () => goTo(currentIndex + 1, 1),
+    [goTo, currentIndex],
+  );
 
   useEffect(() => {
     if (isPaused || isDragging) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     const timer = setTimeout(() => handleNext(), AUTOPLAY_MS);
     return () => clearTimeout(timer);
   }, [currentIndex, isPaused, isDragging, handleNext]);
@@ -129,7 +144,10 @@ function HomeBanner() {
     >
       <div className="mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-16 py-10 md:py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 pr-6 md:pr-10">
-          <div key={`text-${currentSlide.id}`} className="max-w-xl z-10 text-center md:text-start animate-[fadeSlideIn_0.5s_ease_both]">
+          <div
+            key={`text-${currentSlide.id}`}
+            className="max-w-xl z-10 text-center md:text-start animate-[fadeSlideIn_0.5s_ease_both]"
+          >
             {currentSlide.badge && (
               <span className="inline-block mb-3 px-3 py-1 text-xs font-bold rounded-full bg-white text-shop_dark_green shadow-sm">
                 {currentSlide.badge}
@@ -139,9 +157,17 @@ function HomeBanner() {
               {currentSlide.title}
             </Title>
             {currentSlide.subtitle && (
-              <p className="mt-2 text-sm md:text-base text-gray-600">{currentSlide.subtitle}</p>
+              <p className="mt-2 text-sm md:text-base text-gray-600">
+                {currentSlide.subtitle}
+              </p>
             )}
-            <SmartButton href={currentSlide.href} size="md" icon={<ArrowRight className="h-4 w-4" />} iconPosition="right" className="mt-5">
+            <SmartButton
+              href={currentSlide.href}
+              size="md"
+              icon={<ArrowRight className="h-4 w-4" />}
+              iconPosition="right"
+              className="mt-5"
+            >
               Buy Now
             </SmartButton>
           </div>
@@ -186,18 +212,62 @@ function HomeBanner() {
         </div>
       </div>
 
-      <button type="button" onClick={handlePrev} aria-label="Previous slide" className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/80 hover:bg-white text-gray-800 flex items-center justify-center shadow-sm transition z-20">
+      <button
+        type="button"
+        onClick={handlePrev}
+        aria-label="Previous slide"
+        className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/80 hover:bg-white text-gray-800 flex items-center justify-center shadow-sm transition z-20"
+      >
         <ChevronLeft className="h-5 w-5" />
       </button>
-      <button type="button" onClick={handleNext} aria-label="Next slide" className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/80 hover:bg-white text-gray-800 flex items-center justify-center shadow-sm transition z-20">
+      <button
+        type="button"
+        onClick={handleNext}
+        aria-label="Next slide"
+        className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/80 hover:bg-white text-gray-800 flex items-center justify-center shadow-sm transition z-20"
+      >
         <ChevronRight className="h-5 w-5" />
       </button>
 
       <style jsx>{`
-        @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slideFromRight { from { opacity: 0; transform: translateX(40px) scale(0.98); } to { opacity: 1; transform: translateX(0) scale(1); } }
-        @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-40px) scale(0.98); } to { opacity: 1; transform: translateX(0) scale(1); } }
-        @keyframes progressBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes fadeSlideIn {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes slideFromRight {
+          from {
+            opacity: 0;
+            transform: translateX(40px) scale(0.98);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+          }
+        }
+        @keyframes slideFromLeft {
+          from {
+            opacity: 0;
+            transform: translateX(-40px) scale(0.98);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+          }
+        }
+        @keyframes progressBar {
+          from {
+            transform: scaleX(0);
+          }
+          to {
+            transform: scaleX(1);
+          }
+        }
       `}</style>
     </section>
   );
